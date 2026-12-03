@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, LayersControl, ZoomControl, LayerGroup, Marker, Popup, Tooltip, Circle, CircleMarker, useMap, useMapEvents, GeoJSON, Pane } from 'react-leaflet';
+import { createElementObject, createLayerComponent } from '@react-leaflet/core';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import L from 'leaflet';
 import CountDayForm from './CountDayForm.jsx';
 import ForecastPlot from './ForecastPlot.jsx';
@@ -75,9 +78,18 @@ function FlyTo({ lat, lon, zoom, bounds, source, circle, selectionId, fitPadding
 
 const CIRCLE_STYLE_BASE = { color: '#444', weight: 2, fill: true, fillOpacity: 0 };
 
-const OSM_LAYER_NAME = 'OpenStreetMap';
-const ESRI_LAYER_NAME = 'Esri Satellite';
-const ESRI_TOPO_LAYER_NAME = 'Esri Topo';
+const LIGHT_LAYER_NAME = 'Light map';
+const OSM_LAYER_NAME = 'Street map';
+const OSM_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+const OPENFREEMAP_CREDIT = '<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+
+const OpenFreeMapLayer = createLayerComponent((_props, context) => createElementObject(
+  maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/positron',
+    attributionControl: { customAttribution: OPENFREEMAP_CREDIT },
+  }),
+  context,
+));
 
 const DEFAULT_CENTER = [37.5333, -98.6833];
 const DEFAULT_ZOOM = 3.5;
@@ -195,24 +207,6 @@ function ZoomSync({ onZoomChange }) {
       map.off('zoomend', update);
     };
   }, [map, onZoomChange]);
-  return null;
-}
-
-function BaseLayerSync({ onBaseLayerName }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!map) return undefined;
-
-    const handler = (e) => {
-      const name = e?.name ? String(e.name) : '';
-      if (name) onBaseLayerName(name);
-    };
-
-    map.on('baselayerchange', handler);
-    return () => {
-      map.off('baselayerchange', handler);
-    };
-  }, [map, onBaseLayerName]);
   return null;
 }
 
@@ -337,15 +331,11 @@ export default function MapPane({
   const [didAutoLocate, setDidAutoLocate] = useState(false);
 
   const [mapZoom, setMapZoom] = useState(null);
-  const [baseLayerName, setBaseLayerName] = useState(OSM_LAYER_NAME);
 
   const rainViewerLayerRef = React.useRef(null);
   const selectedCircleMarkerRef = React.useRef(null);
 
-  const circleStyle = useMemo(() => {
-    const isEsri = baseLayerName === ESRI_LAYER_NAME;
-    return { ...CIRCLE_STYLE_BASE, color: isEsri ? '#fff' : CIRCLE_STYLE_BASE.color };
-  }, [baseLayerName]);
+  const circleStyle = CIRCLE_STYLE_BASE;
 
   const selectedCircleProps = useMemo(() => {
     const p = selected?.circle?.properties || null;
@@ -1251,30 +1241,18 @@ export default function MapPane({
           style={{ height: '100%', width: '100%' }}
         >
           <ZoomControl position="bottomright" />
-          <BaseLayerSync onBaseLayerName={setBaseLayerName} />
           <ZoomSync onZoomChange={setMapZoom} />
           <MapResizeSync />
 
           <LayersControl position="topright" collapsed={false}>
-            <LayersControl.BaseLayer checked name={OSM_LAYER_NAME}>
+            <LayersControl.BaseLayer checked name={LIGHT_LAYER_NAME}>
+              <OpenFreeMapLayer />
+            </LayersControl.BaseLayer>
+            <LayersControl.BaseLayer name={OSM_LAYER_NAME}>
               <TileLayer
-                attribution={'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'}
+                attribution={OSM_CREDIT}
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                maxZoom={19}
-              />
-            </LayersControl.BaseLayer>
-            <LayersControl.BaseLayer name={ESRI_LAYER_NAME}>
-              <TileLayer
-                attribution={'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> <span class="attr-sources">&mdash; Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community</span>'}
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                maxZoom={19}
-              />
-            </LayersControl.BaseLayer>
-
-            <LayersControl.BaseLayer name={ESRI_TOPO_LAYER_NAME}>
-              <TileLayer
-                attribution={'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> <span class="attr-sources">&mdash; Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), &copy; OpenStreetMap contributors, and the GIS User Community</span>'}
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+                referrerPolicy="strict-origin"
                 maxZoom={19}
               />
             </LayersControl.BaseLayer>
