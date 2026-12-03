@@ -11,7 +11,7 @@ This tool aims to **help count circle compilers** plan their count by:
 The prototype of the app is hosted at: https://hydrospheric0.github.io/cbc-weather/
 
 ## Features
-- Light basemap (OpenFreeMap), with OpenStreetMap as an alternate street map
+- Light basemap (OpenFreeMap), with OpenStreetMap street map and Esri satellite imagery as alternates
 - All CBC circle locations
 - Automated location detection to detect nearest CBC circle
 - Navigation to find CBC circles based on name, nearby geographic locations or coordinate

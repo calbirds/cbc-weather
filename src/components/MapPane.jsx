@@ -80,6 +80,8 @@ const CIRCLE_STYLE_BASE = { color: '#444', weight: 2, fill: true, fillOpacity: 0
 
 const LIGHT_LAYER_NAME = 'Light map';
 const OSM_LAYER_NAME = 'Street map';
+const SATELLITE_LAYER_NAME = 'Satellite';
+const ESRI_IMAGERY_CREDIT = 'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> &mdash; Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community';
 const OSM_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 const OPENFREEMAP_CREDIT = '<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
@@ -193,6 +195,17 @@ function formatIsoToMdy(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
   const [yy, mm, dd] = s.split('-');
   return `${mm}/${dd}/${yy}`;
+}
+
+function BaseLayerSync({ onBaseLayerName }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!map) return undefined;
+    const handler = (e) => { if (e?.name) onBaseLayerName(String(e.name)); };
+    map.on('baselayerchange', handler);
+    return () => { map.off('baselayerchange', handler); };
+  }, [map, onBaseLayerName]);
+  return null;
 }
 
 function ZoomSync({ onZoomChange }) {
@@ -335,7 +348,10 @@ export default function MapPane({
   const rainViewerLayerRef = React.useRef(null);
   const selectedCircleMarkerRef = React.useRef(null);
 
-  const circleStyle = CIRCLE_STYLE_BASE;
+  const [baseLayerName, setBaseLayerName] = useState(LIGHT_LAYER_NAME);
+  const circleStyle = useMemo(() => (
+    baseLayerName === SATELLITE_LAYER_NAME ? { ...CIRCLE_STYLE_BASE, color: '#fff' } : CIRCLE_STYLE_BASE
+  ), [baseLayerName]);
 
   const selectedCircleProps = useMemo(() => {
     const p = selected?.circle?.properties || null;
@@ -1241,6 +1257,7 @@ export default function MapPane({
           style={{ height: '100%', width: '100%' }}
         >
           <ZoomControl position="bottomright" />
+          <BaseLayerSync onBaseLayerName={setBaseLayerName} />
           <ZoomSync onZoomChange={setMapZoom} />
           <MapResizeSync />
 
@@ -1253,6 +1270,13 @@ export default function MapPane({
                 attribution={OSM_CREDIT}
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                 referrerPolicy="strict-origin"
+                maxZoom={19}
+              />
+            </LayersControl.BaseLayer>
+            <LayersControl.BaseLayer name={SATELLITE_LAYER_NAME}>
+              <TileLayer
+                attribution={ESRI_IMAGERY_CREDIT}
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                 maxZoom={19}
               />
             </LayersControl.BaseLayer>
