@@ -447,3 +447,29 @@ input, button, select, textarea {
 .modalBody .coffee{text-align:center;margin:12px 0 2px}
 .modalBody .coffee a{display:inline-flex;align-items:center;gap:6px;background:#ffdd00;color:#1f2427;font-weight:700;font-size:12.5px;text-decoration:none;padding:6px 14px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
 .modalBody .coffee a:hover{background:#ffe633}
+
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 5000;
+}
