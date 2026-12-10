@@ -8,8 +8,9 @@ This is a minimal proxy for the AviationWeather.gov Data API to avoid CORS issue
 
 ## CORS (tight)
 This Worker only allows browser requests from:
-- `https://hydrospheric0.github.io` (GitHub Pages for `hydrospheric0/cbc-weather`)
-- `http://localhost:5173` and `http://127.0.0.1:5173` (local dev)
+- `https://cbc-weather.calbirds.org` (the live site)
+- `https://calbirds.github.io` (GitHub Pages for `calbirds/cbc-weather`)
+- `http://localhost` and `http://127.0.0.1` on any port (local dev)
 
 Other origins are rejected with `403`.
 
