@@ -92,7 +92,7 @@ export default function SummaryTable({ forecast, highlightDateISO, daysToShow = 
         return (
           <div
             key={t}
-            title={`${formatWeekdayDate(t)}${desc ? ` • ${desc}` : ''}${Number.isFinite(precipIn) ? ` • Precip: ${precipIn.toFixed(2)}"` : ''}`}
+            data-tip={`${formatWeekdayDate(t)}${desc ? ` • ${desc}` : ''}${Number.isFinite(precipIn) ? ` • Precip: ${precipIn.toFixed(2)}"` : ''}`}
             style={{
               display: 'grid',
               gridTemplateRows: 'auto auto auto auto',

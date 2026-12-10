@@ -163,6 +163,12 @@ function MapClickHandler({ onMapClick }) {
   return null;
 }
 
+function textTooltipNode(text) {
+  const el = document.createElement('span');
+  el.textContent = text;
+  return el;
+}
+
 function formatCbcTooltip(props) {
   const name = String(props?.Name || props?.Abbrev || 'CBC Circle');
   const count = props?.Count_Date ? String(props.Count_Date) : (props?.date_label ? String(props.date_label) : (props?.date ? String(props.date) : ''));
@@ -940,7 +946,7 @@ export default function MapPane({
                   className="listItem"
                   style={{ backgroundColor: c.source === 'cbc' ? 'rgba(0, 150, 136, 0.18)' : 'transparent' }}
                   onClick={() => onSelectCandidate(c)}
-                  title="Click to select & fetch forecast"
+                  data-tip="Click to select & fetch forecast"
                 >
                   <div style={{ fontWeight: 600 }}>{c.name}</div>
                   <div className="small">
@@ -1016,7 +1022,7 @@ export default function MapPane({
                         if (typeof onJumpToForecast === 'function') onJumpToForecast();
                       }}
                       style={{ color: 'inherit', textDecoration: 'underline' }}
-                      title="Jump to forecast plot"
+                      data-tip="Jump to forecast plot"
                     >
                       {countDateWeatherSummary}
                     </a>
@@ -1118,7 +1124,7 @@ export default function MapPane({
                       className="button"
                       style={{ padding: '6px 10px', fontSize: 12, whiteSpace: 'nowrap' }}
                       onClick={() => forecastPanel.onExport?.()}
-                      title="Export forecast"
+                      data-tip="Export forecast"
                     >
                       Export
                     </button>
@@ -1142,7 +1148,7 @@ export default function MapPane({
                       marginTop: 4
                     }}
                   >
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <div data-tip="Highlight a day on the plot" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       <span className="small" style={{ fontWeight: 700 }}>Highlight</span>
                       <input
                         className="input"
@@ -1150,7 +1156,7 @@ export default function MapPane({
                         value={forecastPanel.highlightDateISO || ''}
                         onChange={(e) => forecastPanel.setHighlightDateISO?.(e.target.value)}
                         style={{ width: 150, padding: '6px 8px', fontSize: 12 }}
-                        title="Highlight a day on the plot"
+                        aria-label="Highlight a day on the plot"
                       />
                     </div>
 
@@ -1165,7 +1171,7 @@ export default function MapPane({
                           fontWeight: forecastPanel.units === 'metric' ? 700 : 400
                         }}
                         onClick={() => forecastPanel.setUnits?.(forecastPanel.units === 'metric' ? 'us' : 'metric')}
-                        title="Toggle metric units"
+                        data-tip="Toggle metric units"
                       >
                         {forecastPanel.units === 'metric' ? 'Metric' : 'US'}
                       </button>
@@ -1177,7 +1183,7 @@ export default function MapPane({
                         className="button"
                         style={{ padding: '6px 10px', fontSize: 12, background: forecastPanel.forecastDays === 3 ? '#e5e7eb' : '#fff', fontWeight: forecastPanel.forecastDays === 3 ? 700 : 400 }}
                         onClick={() => forecastPanel.setForecastDays?.(3)}
-                        title="Show 3-day forecast"
+                        data-tip="Show 3-day forecast"
                       >
                         3
                       </button>
@@ -1185,7 +1191,7 @@ export default function MapPane({
                         className="button"
                         style={{ padding: '6px 10px', fontSize: 12, background: forecastPanel.forecastDays === 8 ? '#e5e7eb' : '#fff', fontWeight: forecastPanel.forecastDays === 8 ? 700 : 400 }}
                         onClick={() => forecastPanel.setForecastDays?.(8)}
-                        title="Show 8-day forecast"
+                        data-tip="Show 8-day forecast"
                       >
                         8
                       </button>
@@ -1324,7 +1330,7 @@ export default function MapPane({
                         const id = f?.properties?.__centerId;
                         const poly = id ? cbcCenters.featureById.get(String(id)) : null;
                         const props = poly?.properties || f?.properties || {};
-                        layer.bindTooltip(formatCbcTooltip(props), { direction: 'top', opacity: 0.9, sticky: true });
+                        layer.bindTooltip(textTooltipNode(formatCbcTooltip(props)), { direction: 'top', opacity: 0.9, sticky: true });
                       } catch {}
 
                       layer.on('click', (e) => {

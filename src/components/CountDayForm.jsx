@@ -295,7 +295,7 @@ export default function CountDayForm({ circleName, abbrev, dateISO, enabled, pre
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {dataStatus === 'loading' ? (
-            <div className="loadingSpinner" title="Loading…" aria-label="Loading" />
+            <div className="loadingSpinner" data-tip="Loading…" aria-label="Loading" />
           ) : dataStatus === 'notfound' ? (
             <div className="small" style={{ opacity: 0.75 }}>Data not found</div>
           ) : null}

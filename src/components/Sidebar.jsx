@@ -66,7 +66,7 @@ export default function Sidebar({
                 className="listItem"
                 style={{ backgroundColor: c.source === 'cbc' ? 'rgba(0, 150, 136, 0.18)' : 'transparent' }}
                 onClick={() => onSelectCandidate(c)}
-                title="Click to select & fetch forecast"
+                data-tip="Click to select & fetch forecast"
               >
                 <div style={{ fontWeight: 600 }}>{c.name}</div>
                 <div className="small">
