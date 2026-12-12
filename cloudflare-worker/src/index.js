@@ -8,9 +8,7 @@ const ALLOWED_ORIGINS = new Set([
 function isAllowedOrigin(origin) {
   try {
     const u = new URL(origin);
-    if (u.origin === origin && ALLOWED_ORIGINS.has(origin)) return true;
-    if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
-    return false;
+    return u.origin === origin && ALLOWED_ORIGINS.has(origin);
   } catch {
     return false;
   }
@@ -33,8 +31,12 @@ function corsHeaders(request) {
   };
 }
 
+// Only what the app reads goes back: the upstream's own headers (cookies, CSP, server banners) are not passed on.
 function withCors(request, response) {
-  const headers = new Headers(response.headers);
+  const headers = new Headers();
+  const type = response.headers.get('Content-Type') || '';
+  headers.set('Content-Type', /^(application\/json|text\/plain|text\/csv|application\/xml|text\/xml)\b/i.test(type) ? type : 'text/plain; charset=utf-8');
+  headers.set('X-Content-Type-Options', 'nosniff');
   const cors = corsHeaders(request);
   for (const [k, v] of Object.entries(cors)) headers.set(k, v);
   headers.set('Cache-Control', 'no-store');
@@ -49,8 +51,8 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
-    const origin = request.headers.get('Origin');
-    if (origin && !getAllowedOrigin(request)) {
+    // Browsers always send Origin on these cross-origin calls; without one (scripts, curl) the proxy is not open.
+    if (!getAllowedOrigin(request)) {
       return new Response('Forbidden origin', { status: 403, headers: corsHeaders(request) });
     }
 
@@ -62,7 +64,7 @@ export default {
       return new Response('Method not allowed', { status: 405, headers: corsHeaders(request) });
     }
 
-    if (!url.pathname.startsWith('/api/data/')) {
+    if (!['/api/data/metar', '/api/data/stationinfo'].includes(url.pathname)) {
       return new Response('Not found', { status: 404, headers: corsHeaders(request) });
     }
 
